@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>モンスターキャッチ！</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  font-family: 'M PLUS Rounded 1c', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  background: linear-gradient(160deg, #7ec8ff, #cdf3ff 45%, #ffe9a8);
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; padding: 10px;
+  user-select: none; touch-action: manipulation;
+}
+#app { width: min(96vw, 520px); }
+.screen {
+  background: #fffdf5; border-radius: 24px; padding: 18px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.18); border: 4px solid #fff;
+  animation: fadein .35s ease;
+}
+@keyframes fadein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
+
+/* ===== ボタン ===== */
+.btn {
+  background: linear-gradient(#ffd54f, #ffb300); border: 3px solid #fff;
+  border-radius: 18px; padding: 13px 16px; font-size: 19px; font-weight: 900;
+  color: #5d3a00; box-shadow: 0 4px 0 #c8881a; cursor: pointer;
+  font-family: inherit; transition: transform .06s;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #c8881a; }
+.btn.big { width: 100%; font-size: 22px; padding: 16px; margin-top: 10px; }
+.btn.sub { background: linear-gradient(#eceff1, #cfd8dc); color: #37474f; box-shadow: 0 4px 0 #90a4ae; }
+.btn.small { font-size: 15px; padding: 10px 4px; }
+.btn:disabled { filter: grayscale(.85); opacity: .55; cursor: default; }
+.btn:disabled:active { transform: none; box-shadow: 0 4px 0 #c8881a; }
+
+/* ===== タイトル ===== */
+.title { text-align: center; padding: 34px 18px; }
+.starball {
+  width: 92px; height: 92px; border-radius: 50%; margin: 0 auto 14px;
+  background: radial-gradient(circle at 35% 30%, #ff8a80, #e53935 60%, #b71c1c);
+  border: 4px solid #fff; box-shadow: 0 6px 16px rgba(0,0,0,.25); position: relative;
+}
+.starball::after {
+  content: '★'; position: absolute; inset: 0; display: flex;
+  align-items: center; justify-content: center; color: #fff; font-size: 36px;
+  text-shadow: 0 1px 3px rgba(0,0,0,.35);
+}
+.bounce { animation: bnc 1.6s ease-in-out infinite; }
+@keyframes bnc { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.tname {
+  font-size: 42px; font-weight: 900; line-height: 1.15; margin: 6px 0 10px;
+  color: #f4511e; text-shadow: 2px 3px 0 #ffe082, -1px -1px 0 #fff;
+}
+.tmons { font-size: 36px; letter-spacing: 8px; margin-bottom: 14px; }
+.tsub { color: #8d6e63; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+
+/* ===== スターター選択 ===== */
+.hakase { font-size: 60px; text-align: center; }
+.speech {
+  background: #fff; border: 3px solid #ffca28; border-radius: 16px;
+  padding: 12px 14px; font-size: 17px; font-weight: 700; text-align: center;
+  margin: 10px 0 16px; line-height: 1.6;
+}
+.startercards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.scard {
+  background: #fff; border: 3px solid #ffe082; border-radius: 18px;
+  padding: 14px 6px; cursor: pointer; font-family: inherit; transition: transform .1s;
+}
+.scard:hover, .scard:active { transform: scale(1.05); border-color: #ffb300; }
+.semoji { font-size: 52px; }
+.sname { font-weight: 900; font-size: 14px; margin: 6px 0 4px; }
+.stype { font-size: 12px; color: #fff; font-weight: 800; border-radius: 9px; padding: 2px 8px; display: inline-block; }
+
+/* ===== チュートリアル ===== */
+.tut h2 { text-align: center; font-size: 26px; color: #f4511e; margin-bottom: 12px; }
+.tutcard {
+  background: #fff; border: 3px solid #ffe082; border-radius: 16px;
+  padding: 12px 14px; margin-bottom: 10px; font-size: 16px; font-weight: 700;
+  line-height: 1.6; display: flex; gap: 10px; align-items: center;
+}
+.tutcard > span { font-size: 28px; }
+
+/* ===== マップ ===== */
+.topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.logo-s { font-weight: 900; color: #f4511e; font-size: 17px; }
+.topbtns { display: flex; gap: 6px; }
+.chip {
+  background: #fff; border: 2px solid #ffca28; border-radius: 12px;
+  padding: 6px 10px; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit;
+}
+.chip:active { background: #fff3cd; }
+.teamrow { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+.teamchip {
+  background: #fff; border: 3px solid #aed581; border-radius: 14px;
+  padding: 4px 10px; font-size: 26px; display: flex; flex-direction: column; align-items: center;
+}
+.teamchip span { font-size: 11px; font-weight: 800; color: #558b2f; }
+.areas { display: flex; flex-direction: column; gap: 10px; }
+.areacard {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  border: 3px solid #fff; border-radius: 18px; padding: 12px 14px;
+  cursor: pointer; font-family: inherit; text-align: left;
+  box-shadow: 0 4px 0 rgba(0,0,0,.12); transition: transform .08s;
+}
+.areacard:active { transform: translateY(2px); }
+.areacard.kusahara { background: linear-gradient(100deg, #dcedc8, #aed581); }
+.areacard.umibe { background: linear-gradient(100deg, #b3e5fc, #4fc3f7); }
+.areacard.kazan { background: linear-gradient(100deg, #ffccbc, #ff8a65); }
+.areacard.champ { background: linear-gradient(100deg, #d1c4e9, #9575cd); }
+.areacard.locked { filter: grayscale(.6); opacity: .8; cursor: default; }
+.aemoji { font-size: 42px; }
+.abody { flex: 1; }
+.aname { font-weight: 900; font-size: 19px; color: #33302a; }
+.alv { color: #e65100; font-size: 14px; }
+.amons { font-size: 22px; margin-top: 2px; font-weight: 700; color: #4e453a; }
+.amons .unknown { filter: grayscale(1) brightness(0); opacity: .3; }
+.ago {
+  background: #fff; border-radius: 12px; padding: 8px 12px;
+  font-weight: 900; color: #e65100; font-size: 15px; box-shadow: 0 2px 0 rgba(0,0,0,.15);
+}
+.resetlink {
+  background: none; border: none; color: #b0a795; font-size: 12px; font-weight: 700;
+  margin: 14px auto 0; display: block; cursor: pointer; text-decoration: underline; font-family: inherit;
+}
+.compbanner {
+  background: linear-gradient(90deg, #ff8a80, #ffd180, #ffff8d, #ccff90, #80d8ff, #b388ff);
+  border-radius: 14px; padding: 10px; text-align: center; font-weight: 900;
+  color: #4e342e; margin-bottom: 12px; border: 3px solid #fff; font-size: 15px;
+}
+
+/* ===== バトル ===== */
+.battle { padding: 12px; }
+#scene { position: relative; height: 285px; border-radius: 18px; overflow: hidden; border: 3px solid #fff; }
+.bg-kusahara { background: linear-gradient(#a7e3ff 0 52%, #b7e8a0 52%); }
+.bg-umibe { background: linear-gradient(#a7e3ff 0 48%, #6ec6ff 48% 74%, #ffe9a8 74%); }
+.bg-kazan { background: linear-gradient(#ffd180 0 50%, #bf6b3f 50%); }
+.bg-champ { background: linear-gradient(#b39ddb 0 55%, #7e57c2 55%); }
+.deco { position: absolute; font-size: 30px; opacity: .65; pointer-events: none; }
+.deco.d1 { left: 44%; top: 12px; }
+.deco.d2 { right: 42%; bottom: 10px; }
+.plat { position: absolute; background: rgba(0,0,0,.16); border-radius: 50%; }
+.eplat { width: 150px; height: 34px; right: 5%; top: 155px; }
+.pplat { width: 175px; height: 38px; left: 2%; bottom: 22px; }
+.mon { position: absolute; font-size: 76px; line-height: 1; z-index: 3; filter: drop-shadow(0 6px 6px rgba(0,0,0,.25)); }
+#emon { right: 9%; top: 78px; animation: bob 2.2s ease-in-out infinite; }
+#pmon { left: 7%; bottom: 40px; font-size: 86px; animation: bob 2.6s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.pop { animation: popin .45s ease, bob 2.4s ease-in-out .45s infinite; }
+@keyframes popin { 0% { transform: scale(0); } 70% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.shake { animation: shk .45s ease; }
+@keyframes shk { 0%,100% { translate: 0 0; } 20% { translate: -9px 0; } 40% { translate: 9px 0; } 60% { translate: -6px 0; } 80% { translate: 5px 0; } }
+.lunge { animation: lng .4s ease; }
+@keyframes lng { 30% { translate: 48px -20px; } 100% { translate: 0 0; } }
+.lunge-e { animation: lnge .4s ease; }
+@keyframes lnge { 30% { translate: -48px 20px; } 100% { translate: 0 0; } }
+.faint { animation: fnt .7s ease forwards !important; }
+@keyframes fnt { to { transform: translateY(45px) rotate(100deg) scale(.85); opacity: 0; } }
+.ibox {
+  position: absolute; background: #fff; border-radius: 14px; padding: 7px 11px;
+  min-width: 190px; box-shadow: 0 3px 8px rgba(0,0,0,.2); z-index: 4; font-size: 14px;
+  border: 2px solid rgba(0,0,0,.08);
+}
+#einfo { left: 10px; top: 10px; }
+#pinfo { right: 10px; bottom: 10px; }
+.iname { font-weight: 900; font-size: 15px; }
+.ilv { color: #7b1fa2; margin-left: 4px; font-size: 13px; }
+.hpbar { height: 13px; background: #e0e0e0; border-radius: 7px; overflow: hidden; margin-top: 4px; }
+.hpfill { height: 100%; border-radius: 7px; transition: width .45s; }
+.hp-g { background: linear-gradient(#81e06f, #4caf50); }
+.hp-y { background: linear-gradient(#ffe082, #ffb300); }
+.hp-r { background: linear-gradient(#ef9a9a, #e53935); }
+.ihp { font-size: 12px; text-align: right; color: #666; font-weight: 800; }
+.catchease { font-size: 12px; color: #e65100; font-weight: 800; margin-top: 1px; }
+.catchease.owned { color: #2e7d32; }
+#msg {
+  background: #263238; color: #fff; border-radius: 14px; min-height: 60px;
+  padding: 11px 14px; font-size: 16px; font-weight: 800; margin: 10px 0;
+  display: flex; align-items: center; line-height: 1.5; border: 3px solid #455a64;
+}
+#controls { min-height: 120px; }
+.movesrow { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
+.subrow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+.dmgfloat {
+  position: absolute; font-size: 27px; font-weight: 900; color: #fff;
+  text-shadow: 0 2px 0 #b71c1c, 0 0 10px rgba(0,0,0,.45);
+  z-index: 8; animation: dmgf 1s ease forwards; pointer-events: none;
+}
+.dmgfloat.super { font-size: 34px; color: #ffeb3b; }
+@keyframes dmgf { 0% { transform: translate(-50%,0); opacity: 1; } 100% { transform: translate(-50%,-50px); opacity: 0; } }
+#ball {
+  display: none; position: absolute; width: 34px; height: 34px; z-index: 6;
+  border-radius: 50%; border: 2px solid #fff; transform: translate(-50%,-50%);
+  background: radial-gradient(circle at 35% 30%, #ff8a80, #e53935 60%, #b71c1c);
+  box-shadow: 0 3px 8px rgba(0,0,0,.3);
+}
+#ball::after { content: '★'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; }
+#ball.wobble { animation: wob .5s ease; }
+@keyframes wob {
+  0%,100% { transform: translate(-50%,-50%) rotate(0); }
+  25% { transform: translate(-50%,-50%) rotate(-28deg); }
+  65% { transform: translate(-50%,-50%) rotate(24deg); }
+}
+.burst { position: absolute; font-size: 22px; z-index: 9; pointer-events: none; transform: translate(-50%,-50%); }
+
+/* ===== オーバーレイ ===== */
+.overlay {
+  position: fixed; inset: 0; background: rgba(33,33,33,.55);
+  display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+}
+.panel {
+  background: #fffdf5; border-radius: 20px; padding: 18px;
+  width: min(94vw, 460px); max-height: 86vh; overflow: auto;
+  border: 4px solid #ffca28; box-shadow: 0 12px 40px rgba(0,0,0,.35);
+  animation: fadein .25s ease;
+}
+.ptitle { font-size: 20px; font-weight: 900; margin-bottom: 12px; text-align: center; line-height: 1.5; }
+.prow { display: flex; flex-direction: column; gap: 4px; }
+.dexgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.dexcell { background: #fff; border: 3px solid #ffe082; border-radius: 14px; padding: 8px 4px; text-align: center; }
+.dexcell.no .dexemoji { filter: brightness(0); opacity: .28; }
+.dexno { font-size: 10px; color: #aaa; text-align: left; font-weight: 800; }
+.dexemoji { font-size: 38px; }
+.dexname { font-weight: 900; font-size: 12px; margin-top: 2px; }
+.dexlv { font-size: 11px; color: #7b1fa2; font-weight: 800; }
+.dextype { font-size: 11px; color: #fff; border-radius: 8px; padding: 1px 7px; display: inline-block; margin-top: 3px; font-weight: 800; }
+.btn.close { width: 100%; margin-top: 14px; }
+.teamlist { display: flex; flex-direction: column; gap: 8px; }
+.trow {
+  display: flex; align-items: center; gap: 10px; background: #fff;
+  border: 3px solid #eee; border-radius: 14px; padding: 8px 12px;
+}
+.trow.inteam { border-color: #aed581; background: #f6fff0; }
+.temoji { font-size: 34px; }
+.tinfo { flex: 1; font-size: 14px; line-height: 1.4; }
+.tinfo small { color: #888; font-weight: 700; }
+.btn.out { background: linear-gradient(#ffab91, #ff7043); color: #fff; box-shadow: 0 4px 0 #d84315; }
+.helpbox { background: #fff; border: 3px solid #ffe082; border-radius: 14px; padding: 12px; margin-bottom: 10px; font-size: 15px; font-weight: 700; line-height: 1.7; }
+.tri { text-align: center; font-size: 21px; font-weight: 900; line-height: 1.9; }
+.swrow { display: flex; align-items: center; gap: 10px; width: 100%; background: #fff; border: 3px solid #ffe082; border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 800; text-align: left; }
+.swrow:disabled { opacity: .45; cursor: default; }
+.swrow .temoji { font-size: 30px; }
+.minihp { height: 9px; background: #e0e0e0; border-radius: 5px; overflow: hidden; margin-top: 3px; }
+
+/* ===== タイミングバー ===== */
+.thint { text-align: center; font-size: 14px; font-weight: 800; color: #555; margin-bottom: 12px; }
+.tbar {
+  position: relative; height: 30px; border-radius: 15px; margin: 14px 6px 22px;
+  background: linear-gradient(90deg, #e0e0e0 0 29%, #ffe082 29% 41%, #81c784 41% 59%, #ffe082 59% 71%, #e0e0e0 71% 100%);
+  border: 3px solid #fff; box-shadow: inset 0 2px 5px rgba(0,0,0,.25);
+}
+.tmark {
+  position: absolute; top: -8px; width: 9px; height: 46px; left: 0;
+  background: #d32f2f; border-radius: 5px; border: 2px solid #fff;
+  transform: translateX(-50%); box-shadow: 0 2px 4px rgba(0,0,0,.3);
+}
+.tres { text-align: center; font-size: 26px; font-weight: 900; min-height: 36px; margin-top: 10px; }
+
+/* ===== エンディング ===== */
+.ending { text-align: center; padding: 26px 18px; }
+.trophy { font-size: 80px; animation: bnc 1.4s ease-in-out infinite; }
+.ending h1 { color: #f4511e; font-size: 30px; margin: 8px 0; }
+.endtext { font-weight: 800; font-size: 17px; line-height: 1.7; }
+.endteam { font-size: 46px; letter-spacing: 10px; margin: 14px 0 6px; }
+.endcount { font-weight: 900; font-size: 18px; color: #7b1fa2; margin-bottom: 10px; }
+.endsub { font-size: 14px; font-weight: 700; color: #8d6e63; line-height: 1.7; }
+
+/* ===== 紙ふぶき ===== */
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 99; overflow: hidden; }
+.confetti span { position: absolute; top: -16px; width: 10px; height: 14px; border-radius: 3px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+// ============================================================
+// モンスターキャッチ！ — 小学2年生むけ つかまえてバトルするゲーム
+// ============================================================
+
+// ---------- データ ----------
+const TYPES = {
+  fire:   { name: 'ほのお',  emoji: '🔥', color: '#ff7043' },
+  water:  { name: 'みず',    emoji: '💧', color: '#42a5f5' },
+  grass:  { name: 'くさ',    emoji: '🌿', color: '#66bb6a' },
+  dragon: { name: 'ドラゴン', emoji: '🐲', color: '#ab47bc' },
+  normal: { name: 'ノーマル', emoji: '⭐', color: '#bdbdbd' },
+};
+
+const SPECIES = {
+  fox:     { name: 'ホノギツネ',   emoji: '🦊', type: 'fire',   hp: 34, atk: 5, moves: [{ n: 'ひのこ', p: 7, t: 'fire' },   { n: 'たいあたり', p: 5, t: 'normal' }] },
+  kame:    { name: 'シズクガメ',   emoji: '🐢', type: 'water',  hp: 36, atk: 4, moves: [{ n: 'みずでっぽう', p: 7, t: 'water' }, { n: 'たいあたり', p: 5, t: 'normal' }] },
+  usagi:   { name: 'ハッパウサ',   emoji: '🐰', type: 'grass',  hp: 32, atk: 5, moves: [{ n: 'はっぱカッター', p: 7, t: 'grass' }, { n: 'たいあたり', p: 5, t: 'normal' }] },
+  mushi:   { name: 'クサムシ',     emoji: '🐛', type: 'grass',  hp: 26, atk: 4, moves: [{ n: 'はっぱアタック', p: 7, t: 'grass' }, { n: 'たいあたり', p: 5, t: 'normal' }] },
+  chou:    { name: 'ハナチョウ',   emoji: '🦋', type: 'grass',  hp: 24, atk: 5, moves: [{ n: 'はなふぶき', p: 7, t: 'grass' },  { n: 'かぜおこし', p: 5, t: 'normal' }] },
+  risu:    { name: 'モリリス',     emoji: '🐿️', type: 'grass',  hp: 30, atk: 4, moves: [{ n: 'このみばくだん', p: 7, t: 'grass' }, { n: 'ひっかく', p: 5, t: 'normal' }] },
+  fugu:    { name: 'プクプク',     emoji: '🐡', type: 'water',  hp: 26, atk: 4, moves: [{ n: 'あわこうせん', p: 7, t: 'water' },  { n: 'たいあたり', p: 5, t: 'normal' }] },
+  kani:    { name: 'カニカニ',     emoji: '🦀', type: 'water',  hp: 30, atk: 4, moves: [{ n: 'みずばしら', p: 7, t: 'water' },   { n: 'はさみアタック', p: 5, t: 'normal' }] },
+  tako:    { name: 'タコスケ',     emoji: '🐙', type: 'water',  hp: 28, atk: 5, moves: [{ n: 'すみスプラッシュ', p: 7, t: 'water' }, { n: 'たいあたり', p: 5, t: 'normal' }] },
+  tokage:  { name: 'ホノトカゲ',   emoji: '🦎', type: 'fire',   hp: 28, atk: 5, moves: [{ n: 'かえんアタック', p: 7, t: 'fire' }, { n: 'しっぽビンタ', p: 5, t: 'normal' }] },
+  nezumi:  { name: 'マグマウス',   emoji: '🐭', type: 'fire',   hp: 26, atk: 6, moves: [{ n: 'マグマボール', p: 7, t: 'fire' },  { n: 'かみつく', p: 5, t: 'normal' }] },
+  doragon: { name: 'ドラゴポン',   emoji: '🐲', type: 'dragon', hp: 34, atk: 6, moves: [{ n: 'ドラゴンアタック', p: 7, t: 'dragon' }, { n: 'たいあたり', p: 5, t: 'normal' }] },
+  // チャンピオンせんよう（ずかんには のらない）
+  bird:    { name: 'ファイヤバード', emoji: '🦅', type: 'fire',   hp: 30, atk: 5, moves: [{ n: 'もえるつばさ', p: 7, t: 'fire' },  { n: 'つつく', p: 5, t: 'normal' }], boss: true },
+  same:    { name: 'シャークン',    emoji: '🦈', type: 'water',  hp: 32, atk: 5, moves: [{ n: 'おおなみアタック', p: 7, t: 'water' }, { n: 'かみつく', p: 5, t: 'normal' }], boss: true },
+  king:    { name: 'キングドラゴン', emoji: '🐉', type: 'dragon', hp: 34, atk: 5, moves: [{ n: 'ドラゴンブレス', p: 7, t: 'dragon' }, { n: 'かみつく', p: 5, t: 'normal' }], boss: true },
+};
+
+const DEX_ORDER = ['fox', 'kame', 'usagi', 'mushi', 'chou', 'risu', 'fugu', 'kani', 'tako', 'tokage', 'nezumi', 'doragon'];
+
+const AREAS = {
+  kusahara: { name: 'くさはら', emoji: '🌳', lv: 1, deco: ['🌼', '🌷'], pool: [['mushi', 40], ['chou', 30], ['risu', 20], ['usagi', 10]] },
+  umibe:    { name: 'うみべ',   emoji: '🌊', lv: 2, deco: ['⛵', '🐚'], pool: [['fugu', 35], ['kani', 35], ['tako', 20], ['kame', 10]] },
+  kazan:    { name: 'かざん',   emoji: '🌋', lv: 3, deco: ['🌋', '💨'], pool: [['tokage', 40], ['nezumi', 35], ['doragon', 15], ['fox', 10]] },
+};
+
+const CHAMP_TEAM = [['bird', 5], ['same', 5], ['king', 6]];
+const CHAMP_NEED = 6;   // チャンピオンせんが ひらく ずかんのかず
+const TEAM_MAX = 3;
+const LV_MAX = 8;
+const SAVE_KEY = 'monstercatch_save_1';
+
+// ---------- セーブ ----------
+let S = null;
+function newSave() { return { starter: null, own: {}, team: [], champ: false, sound: true }; }
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (d && d.own && d.team) return d;
+  } catch (e) {}
+  return null;
+}
+
+// ---------- べんりかんすう ----------
+const el = (s) => document.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function dexCount() { return Object.keys(S.own).length; }
+function statsOf(sid, lv) {
+  const sp = SPECIES[sid];
+  return { maxhp: sp.hp + 4 * (lv - 1), atk: sp.atk + (lv - 1) };
+}
+function makeMon(sid, lv) {
+  const st = statsOf(sid, lv);
+  return { sid, lv, hp: st.maxhp, maxhp: st.maxhp, atk: st.atk };
+}
+function typeMult(moveType, defType) {
+  if (moveType === 'normal' || moveType === 'dragon' || defType === 'dragon') return 1;
+  const strong = { fire: 'grass', grass: 'water', water: 'fire' };
+  if (strong[moveType] === defType) return 2;
+  return 0.5;
+}
+function calcDmg(att, mv, def) {
+  const m = typeMult(mv.t, SPECIES[def.sid].type);
+  const r = 0.85 + Math.random() * 0.3;
+  return { dmg: Math.max(1, Math.floor((mv.p + att.atk) * m * r)), m };
+}
+function getWildSid(areaId) {
+  const pool = AREAS[areaId].pool;
+  let r = Math.random() * pool.reduce((s, [, w]) => s + w, 0);
+  for (const [sid, w] of pool) { if ((r -= w) < 0) return sid; }
+  return pool[0][0];
+}
+function catchBase(e) { return 0.2 + 0.65 * (1 - e.hp / e.maxhp); }
+function catchStars(e) { const c = catchBase(e); return c < 0.4 ? 1 : (c < 0.65 ? 2 : 3); }
+
+// ---------- おと（WebAudio） ----------
+let AC = null;
+function tone(f, d = 0.12, type = 'square', v = 0.15, delay = 0) {
+  if (!S || !S.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = f;
+    o.connect(g); g.connect(AC.destination);
+    const t = AC.currentTime + delay;
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.start(t); o.stop(t + d + 0.02);
+  } catch (e) {}
+}
+function sBtn() { tone(600, 0.05, 'sine', 0.08); }
+function sHit(m) {
+  if (m === 2) { tone(880, 0.08, 'square', 0.2); tone(1320, 0.12, 'square', 0.2, 0.07); }
+  else if (m === 0.5) { tone(180, 0.12, 'sine', 0.2); }
+  else { tone(320, 0.1, 'square', 0.18); }
+}
+function sThrow() { tone(500, 0.08, 'sine', 0.15); tone(700, 0.08, 'sine', 0.15, 0.06); }
+function sTick() { tone(1000, 0.05, 'square', 0.12); }
+function sCatch() { [660, 784, 990, 1318].forEach((f, i) => tone(f, 0.14, 'square', 0.17, i * 0.1)); }
+function sFail() { tone(400, 0.12, 'sine', 0.18); tone(250, 0.25, 'sine', 0.18, 0.1); }
+function sFaint() { tone(300, 0.15, 'sawtooth', 0.15); tone(200, 0.2, 'sawtooth', 0.15, 0.12); tone(120, 0.3, 'sawtooth', 0.15, 0.26); }
+function sLevel() { tone(784, 0.1, 'square', 0.15); tone(1046, 0.14, 'square', 0.15, 0.09); }
+function sVictory() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, 0.13, 'square', 0.15, i * 0.09)); }
+
+// ---------- えんしゅつ ----------
+function pulse(sel, cls, ms) {
+  const e = el(sel); if (!e) return;
+  e.classList.add(cls);
+  setTimeout(() => e.classList.remove(cls), ms);
+}
+function floatDmg(sel, dmg, mult) {
+  const scene = el('#scene'), m = el(sel);
+  if (!scene || !m) return;
+  const sr = scene.getBoundingClientRect(), r = m.getBoundingClientRect();
+  const s = document.createElement('span');
+  s.className = 'dmgfloat' + (mult === 2 ? ' super' : '');
+  s.textContent = dmg;
+  s.style.left = (r.left + r.width / 2 - sr.left) + 'px';
+  s.style.top = (r.top - sr.top) + 'px';
+  scene.appendChild(s);
+  setTimeout(() => s.remove(), 1100);
+}
+function starBurst(x, y) {
+  const scene = el('#scene'); if (!scene) return;
+  for (let i = 0; i < 10; i++) {
+    const s = document.createElement('span');
+    s.className = 'burst';
+    s.textContent = ['✨', '⭐', '💫'][i % 3];
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+    scene.appendChild(s);
+    const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 55;
+    s.animate(
+      [{ transform: 'translate(-50%,-50%)', opacity: 1 },
+       { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) scale(1.4)`, opacity: 0 }],
+      { duration: 800 + Math.random() * 300, easing: 'ease-out' });
+    setTimeout(() => s.remove(), 1200);
+  }
+}
+function confetti(n = 60) {
+  const layer = document.createElement('div');
+  layer.className = 'confetti';
+  document.body.appendChild(layer);
+  const colors = ['#ff8a80', '#ffd180', '#ffff8d', '#ccff90', '#80d8ff', '#b388ff', '#ff80ab'];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span');
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.background = colors[i % colors.length];
+    s.style.animationDuration = (1.8 + Math.random() * 1.6) + 's';
+    s.style.animationDelay = (Math.random() * 0.8) + 's';
+    layer.appendChild(s);
+  }
+  setTimeout(() => layer.remove(), 4200);
+}
+function showOverlay(html) {
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.innerHTML = `<div class="panel">${html}</div>`;
+  document.body.appendChild(ov);
+  return ov;
+}
+function closeOverlays() { document.querySelectorAll('.overlay').forEach((o) => o.remove()); }
+
+// ============================================================
+// がめん
+// ============================================================
+const app = document.getElementById('app');
+
+// ---------- タイトル ----------
+function renderTitle() {
+  closeOverlays();
+  const has = S.starter;
+  app.innerHTML = `<div class="screen title">
+    <div class="starball bounce"></div>
+    <h1 class="tname">モンスター<br>キャッチ！</h1>
+    <div class="tmons">🦊🐢🐰🐲</div>
+    <div class="tsub">つかまえて・そだてて・チャンピオンに かとう！</div>
+    ${has
+      ? `<button class="btn big" onclick="sBtn();renderMap()">つづきから</button>
+         <button class="btn big sub" onclick="titleNew()">さいしょから</button>`
+      : `<button class="btn big" onclick="sBtn();renderStarter()">ぼうけんを はじめる！</button>`}
+  </div>`;
+}
+function titleNew() {
+  if (confirm('セーブデータを けして さいしょから はじめる？')) {
+    localStorage.removeItem(SAVE_KEY);
+    S = newSave();
+    renderStarter();
+  }
+}
+
+// ---------- さいしょの 1ぴき ----------
+function renderStarter() {
+  closeOverlays();
+  const cards = ['fox', 'kame', 'usagi'].map((sid) => {
+    const sp = SPECIES[sid], ty = TYPES[sp.type];
+    return `<button class="scard" onclick="pickStarter('${sid}')">
+      <div class="semoji">${sp.emoji}</div>
+      <div class="sname">${sp.name}</div>
+      <div class="stype" style="background:${ty.color}">${ty.emoji} ${ty.name}</div>
+    </button>`;
+  }).join('');
+  app.innerHTML = `<div class="screen starter">
+    <div class="hakase">🧑‍🔬</div>
+    <div class="speech">モンスターの せかいへ ようこそ！<br>すきな モンスターを <b>1ぴき</b> えらんでね！</div>
+    <div class="startercards">${cards}</div>
+  </div>`;
+}
+function pickStarter(sid) {
+  sBtn();
+  const sp = SPECIES[sid];
+  showOverlay(`<div class="ptitle">${sp.emoji} ${sp.name}に きめる？</div>
+    <div class="prow">
+      <button class="btn big" onclick="confirmStarter('${sid}')">きめた！</button>
+      <button class="btn big sub" onclick="closeOverlays()">やっぱり かんがえる</button>
+    </div>`);
+}
+function confirmStarter(sid) {
+  closeOverlays();
+  S.starter = sid;
+  S.own = {}; S.own[sid] = 1;
+  S.team = [sid];
+  S.champ = false;
+  save();
+  sCatch();
+  renderTutorial();
+}
+function renderTutorial() {
+  app.innerHTML = `<div class="screen tut">
+    <h2>あそびかた</h2>
+    <div class="tutcard"><span>⚔️</span><div>やせいの モンスターと たたかって <b>よわらせよう</b>！（HPを へらすんだ）</div></div>
+    <div class="tutcard"><span>⭐</span><div><b>スターボール</b>を なげて つかまえよう！ よわっているほど つかまえやすいよ。たおしちゃうと つかまえられないから ちゅうい！</div></div>
+    <div class="tutcard"><span>🔥</span><div>🔥は🌿に つよくて、🌿は💧に つよくて、💧は🔥に つよい！</div></div>
+    <div class="tutcard"><span>🏆</span><div>なかまを <b>6ぴき</b> あつめて、🏰<b>チャンピオン</b>に かったら きみの かち！</div></div>
+    <button class="btn big" onclick="sBtn();renderMap()">よーし、いくぞ！</button>
+  </div>`;
+}
+
+// ---------- マップ ----------
+function renderMap() {
+  closeOverlays();
+  const n = dexCount();
+  const teamChips = S.team.map((sid) =>
+    `<div class="teamchip">${SPECIES[sid].emoji}<span>Lv.${S.own[sid]}</span></div>`).join('');
+  app.innerHTML = `<div class="screen map">
+    <div class="topbar">
+      <div class="logo-s">⭐モンスターキャッチ！</div>
+      <div class="topbtns">
+        <button class="chip" onclick="openDex()">📖 ${n}/12</button>
+        <button class="chip" onclick="openTeam()">👥チーム</button>
+        <button class="chip" onclick="openHelp()">❓</button>
+        <button class="chip" onclick="toggleSound()">${S.sound ? '🔊' : '🔇'}</button>
+      </div>
+    </div>
+    ${n === 12 ? `<div class="compbanner">🌈 ずかんコンプリート！ きみは モンスターマスター！</div>` : ''}
+    <div class="teamrow">${teamChips}</div>
+    <div class="areas">
+      ${areaCard('kusahara')}
+      ${areaCard('umibe')}
+      ${areaCard('kazan')}
+      ${champCard()}
+    </div>
+    <button class="resetlink" onclick="resetGame()">さいしょから やりなおす</button>
+  </div>`;
+}
+function areaCard(id) {
+  const a = AREAS[id];
+  const icons = a.pool.map(([sid]) =>
+    `<span class="${S.own[sid] ? '' : 'unknown'}">${SPECIES[sid].emoji}</span>`).join(' ');
+  return `<button class="areacard ${id}" onclick="sBtn();startBattle('${id}')">
+    <div class="aemoji">${a.emoji}</div>
+    <div class="abody">
+      <div class="aname">${a.name} <span class="alv">${'★'.repeat(a.lv)}</span></div>
+      <div class="amons">${icons}</div>
+    </div>
+    <div class="ago">いく！</div>
+  </button>`;
+}
+function champCard() {
+  const n = dexCount();
+  if (n < CHAMP_NEED) {
+    return `<button class="areacard champ locked" disabled>
+      <div class="aemoji">🏰</div>
+      <div class="abody">
+        <div class="aname">チャンピオンじょう 🔒</div>
+        <div class="amons" style="font-size:14px">あと ${CHAMP_NEED - n}ひき つかまえると ちょうせんできる！</div>
+      </div>
+    </button>`;
+  }
+  return `<button class="areacard champ" onclick="sBtn();startChamp()">
+    <div class="aemoji">🏰</div>
+    <div class="abody">
+      <div class="aname">チャンピオンじょう ${S.champ ? '👑' : ''}</div>
+      <div class="amons" style="font-size:14px">${S.champ ? 'もういちど たたかえるよ！' : 'チャンピオンに ちょうせんだ！'}</div>
+    </div>
+    <div class="ago">${S.champ ? 'バトル' : 'ちょうせん'}</div>
+  </button>`;
+}
+function toggleSound() { S.sound = !S.sound; save(); sBtn(); renderMap(); }
+function resetGame() {
+  if (confirm('ほんとうに さいしょから やりなおす？（データが ぜんぶ きえるよ）')) {
+    localStorage.removeItem(SAVE_KEY);
+    S = newSave();
+    renderTitle();
+  }
+}
+
+// ---------- ずかん・チーム・ヘルプ ----------
+function openDex() {
+  sBtn();
+  const cells = DEX_ORDER.map((sid, i) => {
+    const sp = SPECIES[sid], got = S.own[sid], ty = TYPES[sp.type];
+    return `<div class="dexcell ${got ? '' : 'no'}">
+      <div class="dexno">No.${i + 1}</div>
+      <div class="dexemoji">${sp.emoji}</div>
+      <div class="dexname">${got ? sp.name : '？？？'}</div>
+      ${got ? `<div class="dexlv">Lv.${got}</div><div class="dextype" style="background:${ty.color}">${ty.emoji}${ty.name}</div>` : ''}
+    </div>`;
+  }).join('');
+  showOverlay(`<div class="ptitle">📖 モンスターずかん（${dexCount()}/12）</div>
+    <div class="dexgrid">${cells}</div>
+    <button class="btn close" onclick="sBtn();closeOverlays()">とじる</button>`);
+}
+function openTeam() {
+  sBtn();
+  closeOverlays();
+  const rows = Object.keys(S.own).map((sid) => {
+    const sp = SPECIES[sid], ty = TYPES[sp.type];
+    const inT = S.team.includes(sid);
+    const st = statsOf(sid, S.own[sid]);
+    const dis = inT ? (S.team.length <= 1 ? 'disabled' : '') : (S.team.length >= TEAM_MAX ? 'disabled' : '');
+    return `<div class="trow ${inT ? 'inteam' : ''}">
+      <span class="temoji">${sp.emoji}</span>
+      <span class="tinfo"><b>${sp.name}</b> Lv.${S.own[sid]} ${ty.emoji}<br><small>HP ${st.maxhp}　こうげき ${st.atk}</small></span>
+      <button class="btn small ${inT ? 'out' : ''}" ${dis} onclick="toggleTeam('${sid}')">${inT ? 'はずす' : 'いれる'}</button>
+    </div>`;
+  }).join('');
+  showOverlay(`<div class="ptitle">👥 バトルチーム（さいだい3びき）</div>
+    <div class="teamlist">${rows}</div>
+    <button class="btn close" onclick="sBtn();closeOverlays();renderMap()">とじる</button>`);
+}
+function toggleTeam(sid) {
+  sBtn();
+  if (S.team.includes(sid)) {
+    if (S.team.length <= 1) return;
+    S.team = S.team.filter((x) => x !== sid);
+  } else {
+    if (S.team.length >= TEAM_MAX) return;
+    S.team.push(sid);
+  }
+  save();
+  openTeam();
+}
+function openHelp() {
+  sBtn();
+  showOverlay(`<div class="ptitle">❓ あそびかた</div>
+    <div class="helpbox tri">🔥 は 🌿 に つよい！<br>🌿 は 💧 に つよい！<br>💧 は 🔥 に つよい！<br><span style="font-size:15px;color:#7b1fa2">🐲ドラゴンは どれも ふつう</span></div>
+    <div class="helpbox">⭐ <b>つかまえるコツ</b><br>あいての HPを へらしてから ボール！<br>「つかまえやすさ ★★★」に なったら チャンス！<br>つよい わざだと たおしちゃうかも。よわい わざで すこしずつ けずろう。</div>
+    <div class="helpbox">🏆 たたかいに かつと レベルアップ！ なかまを 6ぴき あつめると チャンピオンじょうが ひらくよ。</div>
+    <button class="btn close" onclick="sBtn();closeOverlays()">とじる</button>`);
+}
+
+// ============================================================
+// バトル
+// ============================================================
+let B = null;
+
+function buildTeam() { return S.team.map((sid) => makeMon(sid, S.own[sid])); }
+
+async function startBattle(areaId) {
+  B = {
+    mode: 'wild', area: areaId,
+    team: buildTeam(), ai: 0,
+    enemy: makeMon(getWildSid(areaId), AREAS[areaId].lv),
+    over: false, busy: true,
+  };
+  renderBattleScreen();
+  await msg(`あ！ やせいの ${eName()}が とびだしてきた！`, 1100);
+  if (dexCount() <= 1) await msg('よわらせてから ⭐ボールを なげると つかまえやすいよ！', 1400);
+  await msg(`いけ！ ${pName()}！`, 800);
+  showMain(); B.busy = false;
+}
+
+async function startChamp() {
+  B = {
+    mode: 'champ', area: 'champ',
+    team: buildTeam(), ai: 0, champIdx: 0,
+    enemy: makeMon(CHAMP_TEAM[0][0], CHAMP_TEAM[0][1]),
+    over: false, busy: true,
+  };
+  renderBattleScreen();
+  await msg('🤴 チャンピオン・リュウ「よく きたな！」', 1100);
+  await msg('「おれの さいきょうチームに かてるかな！？」', 1100);
+  await msg(`チャンピオンは ${eName()}を くりだした！`, 1000);
+  await msg(`いけ！ ${pName()}！`, 800);
+  showMain(); B.busy = false;
+}
+
+function eName() { return SPECIES[B.enemy.sid].name; }
+function pName() { return SPECIES[B.team[B.ai].sid].name; }
+function ePrefix() { return B.mode === 'champ' ? 'チャンピオンの ' : 'やせいの '; }
+
+function renderBattleScreen() {
+  const bgcls = B.mode === 'champ' ? 'bg-champ' : 'bg-' + B.area;
+  const deco = B.mode === 'champ' ? ['🏰', '👑'] : AREAS[B.area].deco;
+  const p = B.team[B.ai];
+  app.innerHTML = `<div class="screen battle">
+    <div id="scene" class="${bgcls}">
+      <div class="deco d1">${deco[0]}</div><div class="deco d2">${deco[1]}</div>
+      <div class="plat eplat"></div><div class="plat pplat"></div>
+      <div id="emon" class="mon pop">${SPECIES[B.enemy.sid].emoji}</div>
+      <div id="pmon" class="mon pop">${SPECIES[p.sid].emoji}</div>
+      <div id="einfo" class="ibox"></div>
+      <div id="pinfo" class="ibox"></div>
+      <div id="ball"></div>
+    </div>
+    <div id="msg"></div>
+    <div id="controls"></div>
+  </div>`;
+  updateBoxes();
+}
+
+function infoHTML(m, isEnemy) {
+  const sp = SPECIES[m.sid];
+  const pct = Math.max(0, (m.hp / m.maxhp) * 100);
+  const cls = pct > 50 ? 'hp-g' : (pct > 20 ? 'hp-y' : 'hp-r');
+  let extra = '';
+  if (isEnemy && B.mode === 'wild') {
+    if (S.own[m.sid]) {
+      extra = `<div class="catchease owned">✔ もう なかまだよ</div>`;
+    } else {
+      const n = catchStars(m);
+      extra = `<div class="catchease">つかまえやすさ ${'★'.repeat(n)}${'☆'.repeat(3 - n)}</div>`;
+    }
+  }
+  return `<div class="iname">${TYPES[sp.type].emoji} ${sp.name}<span class="ilv">Lv.${m.lv}</span></div>
+    <div class="hpbar"><div class="hpfill ${cls}" style="width:${pct}%"></div></div>
+    <div class="ihp">${m.hp} / ${m.maxhp}</div>${extra}`;
+}
+function updateBoxes() {
+  const ei = el('#einfo'), pi = el('#pinfo');
+  if (ei) ei.innerHTML = infoHTML(B.enemy, true);
+  if (pi) pi.innerHTML = infoHTML(B.team[B.ai], false);
+}
+
+function setMsg(t) { const m = el('#msg'); if (m) m.innerHTML = t; }
+async function msg(t, wait = 900) { setMsg(t); await sleep(wait); }
+
+// ---------- コマンドボタン ----------
+function showMain() {
+  const c = el('#controls'); if (!c) return;
+  const p = B.team[B.ai];
+  const moves = SPECIES[p.sid].moves;
+  const owned = !!S.own[B.enemy.sid];
+  const ballDis = B.mode === 'champ' || owned;
+  const ballLabel = B.mode === 'champ' ? '⭐ボール ✖' : (owned ? '✔なかまだよ' : '⭐ボール！');
+  const canSwitch = B.team.some((m, i) => i !== B.ai && m.hp > 0);
+  c.innerHTML = `
+    <div class="movesrow">
+      ${moves.map((mv, i) =>
+        `<button class="btn" onclick="useMove(${i})">${TYPES[mv.t].emoji} ${mv.n}</button>`).join('')}
+    </div>
+    <div class="subrow">
+      <button class="btn small" ${ballDis ? 'disabled' : ''} onclick="throwBall()">${ballLabel}</button>
+      <button class="btn small sub" ${canSwitch ? '' : 'disabled'} onclick="switchClick()">🔄こうたい</button>
+      <button class="btn small sub" onclick="runAway()">🏃にげる</button>
+    </div>`;
+  setMsg(`${pName()}は どうする？`);
+}
+function controlsNone() { const c = el('#controls'); if (c) c.innerHTML = ''; }
+
+// ---------- こうげき ----------
+async function doAttack(att, def, mv, side) {
+  const attName = SPECIES[att.sid].name;
+  const prefix = side === 'p' ? '' : ePrefix();
+  await msg(`${prefix}${attName}の ${mv.n}！`, 700);
+  pulse(side === 'p' ? '#pmon' : '#emon', side === 'p' ? 'lunge' : 'lunge-e', 450);
+  await sleep(260);
+  const { dmg, m } = calcDmg(att, mv, def);
+  def.hp = Math.max(0, def.hp - dmg);
+  sHit(m);
+  pulse(side === 'p' ? '#emon' : '#pmon', 'shake', 500);
+  floatDmg(side === 'p' ? '#emon' : '#pmon', dmg, m);
+  updateBoxes();
+  if (m === 2) await msg('こうかは ばつぐんだ！！', 850);
+  else if (m === 0.5) await msg('こうかは いまひとつ…', 850);
+  else await sleep(550);
+  return m;
+}
+
+async function useMove(i) {
+  if (!B || B.busy || B.over) return;
+  B.busy = true; controlsNone();
+  const p = B.team[B.ai];
+  await doAttack(p, B.enemy, SPECIES[p.sid].moves[i], 'p');
+  if (B.enemy.hp <= 0) { await enemyDown(); return; }
+  await enemyTurn();
+  if (!B.over) { showMain(); B.busy = false; }
+}
+
+async function enemyTurn() {
+  const e = B.enemy;
+  const sp = SPECIES[e.sid];
+  const mv = Math.random() < 0.65 ? sp.moves[0] : sp.moves[1];
+  await doAttack(e, B.team[B.ai], mv, 'e');
+  const p = B.team[B.ai];
+  if (p.hp <= 0) {
+    sFaint();
+    pulse('#pmon', 'faint', 800);
+    await msg(`${pName()}は たおれちゃった！`, 1000);
+    const aliveIdx = B.team.map((m, i) => [m, i]).filter(([m]) => m.hp > 0).map(([, i]) => i);
+    if (aliveIdx.length === 0) { await loseBattle(); return; }
+    const i = await chooseSwitch(true);
+    B.ai = i;
+    renderPlayerMon();
+    updateBoxes();
+    await msg(`いけ！ ${pName()}！`, 800);
+  }
+}
+
+function renderPlayerMon() {
+  const pm = el('#pmon'); if (!pm) return;
+  pm.textContent = SPECIES[B.team[B.ai].sid].emoji;
+  pm.className = 'mon';
+  pm.style.transform = '';
+  void pm.offsetWidth;
+  pm.className = 'mon pop';
+}
+
+// ---------- こうたい ----------
+function chooseSwitch(force) {
+  return new Promise((res) => {
+    window._swPick = (i) => { closeOverlays(); res(i); };
+    window._swCancel = () => { closeOverlays(); res(-1); };
+    const rows = B.team.map((m, i) => {
+      const sp = SPECIES[m.sid];
+      const pct = Math.max(0, (m.hp / m.maxhp) * 100);
+      const cls = pct > 50 ? 'hp-g' : (pct > 20 ? 'hp-y' : 'hp-r');
+      const dis = (m.hp <= 0 || i === B.ai) ? 'disabled' : '';
+      const tag = m.hp <= 0 ? '（たおれている）' : (i === B.ai ? '（いま でている）' : '');
+      return `<button class="swrow" ${dis} onclick="_swPick(${i})">
+        <span class="temoji">${sp.emoji}</span>
+        <span style="flex:1">${sp.name} Lv.${m.lv} ${tag}
+          <div class="minihp"><div class="hpfill ${cls}" style="width:${pct}%;height:100%"></div></div>
+        </span>
+      </button>`;
+    }).join('');
+    showOverlay(`<div class="ptitle">どの モンスターに する？</div>${rows}
+      ${force ? '' : '<button class="btn close sub" onclick="_swCancel()">やめる</button>'}`);
+  });
+}
+async function switchClick() {
+  if (!B || B.busy || B.over) return;
+  B.busy = true;
+  const i = await chooseSwitch(false);
+  if (i < 0) { B.busy = false; return; }
+  controlsNone();
+  sBtn();
+  await msg(`もどれ！ かわりに いけ、${SPECIES[B.team[i].sid].name}！`, 900);
+  B.ai = i;
+  renderPlayerMon();
+  updateBoxes();
+  await enemyTurn();
+  if (!B.over) { showMain(); B.busy = false; }
+}
+
+// ---------- ボール ----------
+function timingGame() {
+  return new Promise((res) => {
+    const ov = document.createElement('div');
+    ov.className = 'overlay';
+    ov.innerHTML = `<div class="panel">
+      <div class="ptitle">⭐ タイミングよく なげろ！</div>
+      <div class="thint">まんなかの <b style="color:#2e7d32">みどり</b>で とめると つかまえやすい！</div>
+      <div class="tbar"><div class="tmark" id="tmark"></div></div>
+      <button class="btn big" id="tbtn">なげる！</button>
+      <div class="tres" id="tres"></div>
+    </div>`;
+    document.body.appendChild(ov);
+    const mark = ov.querySelector('#tmark');
+    let raf, pos = 0;
+    const t0 = performance.now();
+    const loop = (t) => {
+      pos = (Math.sin((t - t0) / 210) + 1) * 50;
+      mark.style.left = pos + '%';
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    ov.querySelector('#tbtn').onclick = () => {
+      cancelAnimationFrame(raf);
+      const d = Math.abs(pos - 50);
+      let bonus, label, col;
+      if (d <= 9) { bonus = 0.30; label = 'ぴったり！！'; col = '#2e7d32'; tone(1200, 0.1, 'square', 0.18); tone(1500, 0.15, 'square', 0.18, 0.08); }
+      else if (d <= 21) { bonus = 0.15; label = 'いいかんじ！'; col = '#f57f17'; tone(900, 0.12, 'square', 0.15); }
+      else { bonus = 0; label = 'うーん…'; col = '#757575'; tone(300, 0.15, 'sine', 0.15); }
+      const tr = ov.querySelector('#tres');
+      tr.textContent = label; tr.style.color = col;
+      ov.querySelector('#tbtn').disabled = true;
+      setTimeout(() => { ov.remove(); res({ bonus, label }); }, 700);
+    };
+  });
+}
+
+async function animBallThrow() {
+  const scene = el('#scene'), b = el('#ball');
+  const pm = el('#pmon'), em = el('#emon');
+  if (!scene || !b || !pm || !em) return;
+  const sr = scene.getBoundingClientRect();
+  const pr = pm.getBoundingClientRect(), er = em.getBoundingClientRect();
+  const sx = pr.left + pr.width / 2 - sr.left, sy = pr.top - sr.top + 8;
+  const ex = er.left + er.width / 2 - sr.left, ey = er.top + er.height / 2 - sr.top;
+  b.style.display = 'block';
+  b.style.left = sx + 'px'; b.style.top = sy + 'px';
+  const dx = ex - sx, dy = ey - sy;
+  const anim = b.animate(
+    [{ transform: 'translate(-50%,-50%)' },
+     { transform: `translate(calc(-50% + ${dx * 0.5}px), calc(-50% + ${dy - 95}px)) rotate(200deg)` },
+     { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(360deg)` }],
+    { duration: 620, easing: 'ease-in-out', fill: 'forwards' });
+  await sleep(650);
+  anim.cancel();
+  b.style.left = ex + 'px'; b.style.top = ey + 'px';
+}
+
+async function throwBall() {
+  if (!B || B.busy || B.over) return;
+  B.busy = true; controlsNone();
+  const e = B.enemy;
+  const res = await timingGame();
+  setMsg('⭐スターボールを なげた！');
+  sThrow();
+  await animBallThrow();
+  const em = el('#emon');
+  em.style.transition = 'transform .25s';
+  em.style.transform = 'scale(0)';
+  tone(900, 0.1, 'sine', 0.15);
+  await sleep(380);
+  for (let i = 0; i < 3; i++) {
+    const b = el('#ball');
+    b.classList.add('wobble');
+    sTick();
+    setMsg('⭐スターボールを なげた！' + ' ゴロ…'.repeat(i + 1));
+    await sleep(530);
+    b.classList.remove('wobble');
+    await sleep(150);
+  }
+  const chance = clamp(catchBase(e) + res.bonus, 0.05, 0.95);
+  const b = el('#ball');
+  if (Math.random() < chance) {
+    // つかまえた！
+    starBurst(parseFloat(b.style.left), parseFloat(b.style.top));
+    sCatch();
+    await msg(`やったー！！ ${eName()}を つかまえた！！`, 1300);
+    S.own[e.sid] = e.lv;
+    if (S.team.length < TEAM_MAX) {
+      S.team.push(e.sid);
+      await msg(`${eName()}は チームに はいった！`, 1000);
+    } else {
+      await msg(`${eName()}は ずかんに とうろくされた！（👥チームで いれかえできるよ）`, 1400);
+    }
+    if (dexCount() === CHAMP_NEED && !S.champ) {
+      confetti(40);
+      sVictory();
+      await msg('🏰 チャンピオンじょうへの とびらが ひらいた！！', 1500);
+    }
+    if (dexCount() === DEX_ORDER.length) {
+      confetti(90);
+      sVictory();
+      await msg('🌈 ずかん コンプリート！！ ぜんぶ つかまえた！ すごい！！', 1600);
+    }
+    save();
+    await endBattle();
+  } else {
+    // でてきちゃった
+    b.style.display = 'none';
+    em.style.transform = 'scale(1)';
+    sFail();
+    await msg(`あー！ ${eName()}が ボールから でてきちゃった！`, 1000);
+    await enemyTurn();
+    if (!B.over) { showMain(); B.busy = false; }
+  }
+}
+
+// ---------- かち・まけ・にげる ----------
+async function levelUpActive() {
+  const mon = B.team[B.ai];
+  if (S.own[mon.sid] >= LV_MAX) return;
+  S.own[mon.sid] += 1;
+  mon.lv += 1;
+  mon.maxhp += 4; mon.hp = Math.min(mon.maxhp, mon.hp + 4);
+  mon.atk += 1;
+  save();
+  sLevel();
+  updateBoxes();
+  await msg(`✨${SPECIES[mon.sid].name}は Lv.${mon.lv}に あがった！`, 1000);
+}
+
+async function enemyDown() {
+  sFaint();
+  pulse('#emon', 'faint', 800);
+  await msg(`${ePrefix()}${eName()}は たおれた！`, 1000);
+  if (B.mode === 'wild') {
+    if (!S.own[B.enemy.sid]) {
+      await msg('たおしちゃったから つかまえられなかった…。こんどは よわらせて ボールだね！', 1500);
+    }
+    await levelUpActive();
+    await endBattle();
+  } else {
+    await levelUpActive();
+    B.champIdx += 1;
+    if (B.champIdx < CHAMP_TEAM.length) {
+      const [sid, lv] = CHAMP_TEAM[B.champIdx];
+      B.enemy = makeMon(sid, lv);
+      const em = el('#emon');
+      em.textContent = SPECIES[sid].emoji;
+      em.className = 'mon';
+      em.style.transform = '';
+      void em.offsetWidth;
+      em.className = 'mon pop';
+      updateBoxes();
+      await msg(`チャンピオン「やるな！ つぎは こいつだ！ いけ、${SPECIES[sid].name}！」`, 1300);
+      showMain(); B.busy = false;
+    } else {
+      await winChamp();
+    }
+  }
+}
+
+async function winChamp() {
+  confetti(80);
+  sVictory();
+  await msg('チャンピオン「まいった！ きみは ほんとうに つよいな！」', 1400);
+  await msg('🎉 チャンピオンに しょうり！！', 1200);
+  S.champ = true;
+  save();
+  B.over = true;
+  renderEnding();
+}
+
+async function loseBattle() {
+  B.over = true;
+  await msg('めのまえが まっくらに なった…', 1200);
+  await msg('だいじょうぶ！ モンスターは おうちで げんきに なったよ！ もういちど ちょうせんしよう！', 1700);
+  renderMap();
+}
+
+async function runAway() {
+  if (!B || B.busy || B.over) return;
+  B.busy = true; controlsNone();
+  sBtn();
+  if (B.mode === 'champ') {
+    await msg('いったん にげた！ つよくなって また こよう！', 1200);
+  } else {
+    await msg('うまく にげられた！', 900);
+  }
+  await endBattle();
+}
+
+async function endBattle() {
+  B.over = true;
+  save();
+  await sleep(400);
+  renderMap();   // バトルがおわると ぜんいん かいふくする（つぎのバトルは まんたんから）
+}
+
+// ---------- エンディング ----------
+function renderEnding() {
+  closeOverlays();
+  confetti(80);
+  const comp = dexCount() === 12;
+  app.innerHTML = `<div class="screen ending">
+    <div class="trophy">🏆</div>
+    <h1>チャンピオンに かった！！</h1>
+    <p class="endtext">きみは あたらしい チャンピオンだ！<br>おめでとう！！</p>
+    <div class="endteam">${S.team.map((sid) => SPECIES[sid].emoji).join('')}</div>
+    <div class="endcount">📖 ずかん ${dexCount()} / 12</div>
+    ${comp
+      ? '<div class="compbanner">🌈 ずかんコンプリート！ ほんとうの モンスターマスターだ！</div>'
+      : '<p class="endsub">まだ あっていない モンスターが いるみたい…<br>ぜんぶ つかまえて モンスターマスターに なろう！</p>'}
+    <button class="btn big" onclick="sBtn();renderMap()">ぼうけんを つづける</button>
+  </div>`;
+  sVictory();
+}
+
+// ---------- スタート ----------
+S = load() || newSave();
+renderTitle();
+</script>
+</body>
+</html>
